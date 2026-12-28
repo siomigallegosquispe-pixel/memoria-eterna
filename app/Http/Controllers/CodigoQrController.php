@@ -25,9 +25,15 @@ class CodigoQrController extends Controller
      */
     private function generarQr(Fallecido $fallecido)
     {
-        $urlMemorial = route('memorial.mostrar', [
-            'codigo' => $fallecido->codigo_memorial,
-        ]);
+        $baseUrl = app()->environment('production')
+            ? 'https://memoria-eterna-production.up.railway.app'
+            : config('app.url');
+
+        $urlMemorial = rtrim($baseUrl, '/') . route(
+            'memorial.mostrar',
+            ['codigo' => $fallecido->codigo_memorial],
+            false
+        );
 
         $builder = new Builder(
             writer: new PngWriter(),
