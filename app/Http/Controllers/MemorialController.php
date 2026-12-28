@@ -13,6 +13,16 @@ class MemorialController extends Controller
     {
         $fallecido = Fallecido::where('codigo_memorial', $codigo)
             ->where('is_active', true)
+            ->with([
+                'recuerdos' => function ($consulta) {
+                    $consulta->where('estado', 'aprobado')
+                        ->latest();
+                },
+                'testimonios' => function ($consulta) {
+                    $consulta->where('estado', 'aprobado')
+                        ->latest();
+                },
+            ])
             ->firstOrFail();
 
         return view('memoriales.mostrar', compact('fallecido'));

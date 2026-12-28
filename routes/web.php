@@ -11,15 +11,15 @@ use App\Http\Controllers\TestimonioController;
 use App\Http\Controllers\CodigoQrController;
 use App\Http\Controllers\AutorizacionPublicacionController;
 use App\Http\Controllers\PublicacionFamiliarController;
+use App\Http\Controllers\SolicitudPublicacionController;
 
 use App\Models\Fallecido;
 use App\Models\User;
 
-// Página principal
+// PÁGINA PRINCIPAL
 Route::get('/', function () {
 
     if (auth()->check()) {
-
         $usuario = auth()->user();
 
         if ($usuario->isAdministrator()) {
@@ -34,10 +34,10 @@ Route::get('/', function () {
     }
 
     return redirect()->route('login');
-
 });
 
-// Inicio de sesión
+
+// INICIO DE SESIÓN
 Route::get('/login', [AuthenticatedSessionController::class, 'create'])
     ->middleware('guest')
     ->name('login');
@@ -46,16 +46,40 @@ Route::post('/login', [AuthenticatedSessionController::class, 'store'])
     ->middleware('guest')
     ->name('login.store');
 
-// Cerrar sesión
+
+// CERRAR SESIÓN
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
 
-// Memorial público
+
+// MEMORIAL PÚBLICO
 Route::get('/memorial/{codigo}', [MemorialController::class, 'mostrar'])
     ->name('memorial.mostrar');
 
-// Rutas para usuarios autenticados
+
+// REGRESAR AL MEMORIAL DESPUÉS DEL INICIO DE SESIÓN
+Route::get('/memorial/{codigo}/solicitar', function (string $codigo) {
+
+    $fallecido = Fallecido::where('codigo_memorial', $codigo)
+        ->where('is_active', true)
+        ->firstOrFail();
+
+    $familiar = auth()->user();
+
+    abort_unless(
+        $familiar->isFamilyMember()
+        && $familiar->is_active
+        && (int) $familiar->fallecido_id === (int) $fallecido->id,
+        403
+    );
+
+    return redirect()->route('memorial.mostrar', $codigo);
+
+})->middleware('auth')->name('memorial.solicitar');
+
+
+// RUTAS PARA USUARIOS AUTENTICADOS
 Route::middleware('auth')->group(function () {
 
     // PANEL DEL ADMINISTRADOR
@@ -81,13 +105,13 @@ Route::middleware('auth')->group(function () {
     Route::resource('admin/fallecidos', FallecidoController::class)
         ->names('admin.fallecidos');
 
-    // Mostrar código QR dentro de la ficha
+
+    // CÓDIGOS QR
     Route::get(
         '/admin/fallecidos/{fallecido}/codigo-qr/mostrar',
         [CodigoQrController::class, 'mostrar']
     )->name('admin.fallecidos.codigo-qr.mostrar');
 
-    // Descargar código QR
     Route::get(
         '/admin/fallecidos/{fallecido}/codigo-qr',
         [CodigoQrController::class, 'descargar']
@@ -115,6 +139,30 @@ Route::middleware('auth')->group(function () {
         '/admin/autorizaciones/{autorizacion}/revocar',
         [AutorizacionPublicacionController::class, 'revocar']
     )->name('admin.autorizaciones.revocar');
+
+
+    // SOLICITUDES DE PUBLICACIÓN
+    Route::get(
+        '/admin/solicitudes',
+        [SolicitudPublicacionController::class, 'index']
+    )->name('admin.solicitudes.index');
+
+    Route::patch(
+        '/admin/solicitudes/{solicitud}/aprobar',
+        [SolicitudPublicacionController::class, 'aprobar']
+    )->name('admin.solicitudes.aprobar');
+
+    Route::patch(
+        '/admin/solicitudes/{solicitud}/rechazar',
+        [SolicitudPublicacionController::class, 'rechazar']
+    )->name('admin.solicitudes.rechazar');
+
+
+    // SOLICITUD DEL FAMILIAR
+    Route::post(
+        '/familiar/solicitar-publicacion/{fallecido}',
+        [SolicitudPublicacionController::class, 'solicitar']
+    )->name('familiar.solicitud-publicacion');
 
 
     // MODERACIÓN DE RECUERDOS
@@ -167,13 +215,11 @@ Route::middleware('auth')->group(function () {
         [PublicacionFamiliarController::class, 'inicio']
     )->name('familiar.inicio');
 
-    // Publicar un testimonio
     Route::post(
         '/familiar/testimonio',
         [PublicacionFamiliarController::class, 'publicarTestimonio']
     )->name('familiar.testimonio.publicar');
 
-    // Publicar una fotografía
     Route::post(
         '/familiar/recuerdo',
         [PublicacionFamiliarController::class, 'publicarRecuerdo']

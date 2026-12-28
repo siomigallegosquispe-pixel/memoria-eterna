@@ -35,11 +35,4 @@ class AutorizacionPublicacion extends Model
     {
         return $this->belongsTo(User::class, 'autorizado_por');
     }
-
-    public function estaVigente(): bool
-    {
-        return $this->revocada_en === null
-            && $this->fecha_inicio->isPast()
-            && $this->fecha_fin->isFuture();
-    }
 }

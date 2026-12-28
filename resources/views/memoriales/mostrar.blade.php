@@ -8,11 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             background: #F8F6F1;
@@ -65,21 +61,17 @@
             margin-top: -65px;
         }
 
-        .portrait {
+        .portrait, .portrait-placeholder {
             width: 135px;
             height: 135px;
             border-radius: 50%;
-            object-fit: cover;
             border: 6px solid white;
             background: #EAE2D6;
         }
 
+        .portrait { object-fit: cover; }
+
         .portrait-placeholder {
-            width: 135px;
-            height: 135px;
-            border-radius: 50%;
-            border: 6px solid white;
-            background: #EAE2D6;
             display: inline-grid;
             place-items: center;
             color: #626B55;
@@ -123,9 +115,10 @@
 
         .section-title {
             font-family: 'Playfair Display', serif;
-            font-size: 22px;
+            font-size: 25px;
             font-weight: 500;
-            margin-bottom: 15px;
+            margin-bottom: 18px;
+            text-align: center;
         }
 
         .biography p {
@@ -155,6 +148,111 @@
             line-height: 1.8;
         }
 
+        .content-section {
+            padding: 15px 35px 35px;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 16px;
+        }
+
+        .gallery-item {
+            background: #F8F6F1;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gallery-description {
+            padding: 12px;
+            color: #77756D;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .testimony {
+            padding: 20px;
+            background: #F8F6F1;
+            border-radius: 10px;
+            margin-bottom: 14px;
+        }
+
+        .testimony p {
+            color: #626057;
+            font-size: 14px;
+            line-height: 1.8;
+            white-space: pre-line;
+        }
+
+        .testimony-author {
+            color: #9B825D;
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #89877E;
+            font-size: 13px;
+            padding: 15px;
+        }
+
+        .request-section {
+            margin: 10px 35px 35px;
+            padding: 28px 20px;
+            background: #F8F6F1;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .request-section p {
+            color: #77756D;
+            font-size: 13px;
+            line-height: 1.8;
+            margin-bottom: 18px;
+        }
+
+        .button {
+            display: inline-block;
+            border: none;
+            border-radius: 6px;
+            padding: 13px 23px;
+            background: #626B55;
+            color: white;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .button:hover { background: #41483B; }
+
+        .notice {
+            margin: 20px 35px;
+            padding: 13px;
+            border-radius: 7px;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .notice.success {
+            background: #E8F0E5;
+            color: #405C3D;
+        }
+
+        .notice.info {
+            background: #F5EFDF;
+            color: #79633E;
+        }
+
         .memorial-footer {
             border-top: 1px solid #EEE9DF;
             padding: 25px;
@@ -181,101 +279,207 @@
                 padding: 0 12px;
             }
 
-            h1 {
-                font-size: 27px;
-            }
+            h1 { font-size: 27px; }
 
-            .biography {
-                padding: 0 22px 30px;
-            }
+            .biography { padding: 0 22px 30px; }
 
-            .location {
-                margin: 0 18px 25px;
-            }
+            .location { margin: 0 18px 25px; }
+
+            .content-section { padding: 15px 18px 30px; }
+
+            .request-section { margin: 10px 18px 25px; }
+
+            .gallery-item img { height: 190px; }
         }
     </style>
 </head>
 
 <body>
 
-    <header class="topbar">
-        <div class="brand">MEMORIA ETERNA</div>
-        <div class="brand-subtitle">HOMENAJE · RECUERDO · LEGADO</div>
-    </header>
+<header class="topbar">
+    <div class="brand">MEMORIA ETERNA</div>
+    <div class="brand-subtitle">HOMENAJE · RECUERDO · LEGADO</div>
+</header>
 
-    <main class="memorial-container">
+<main class="memorial-container">
 
-        <article class="memorial-card">
+    <article class="memorial-card">
 
-            <div class="memorial-cover"></div>
+        <div class="memorial-cover"></div>
 
-            <section class="profile">
+        <section class="profile">
 
-                @if($fallecido->fotografia)
-                    <img
-                        src="{{ asset('storage/' . $fallecido->fotografia) }}"
-                        alt="Fotografía de {{ $fallecido->nombres }}"
-                        class="portrait"
-                    >
-                @else
-                    <div class="portrait-placeholder">
-                        {{ strtoupper(substr($fallecido->nombres, 0, 1)) }}
-                    </div>
-                @endif
-
-                <div class="memorial-label">En memoria de</div>
-
-                <h1>
-                    {{ $fallecido->nombres }}
-                    {{ $fallecido->apellidos }}
-                </h1>
-
-                <div class="dates">
-                    @if($fallecido->fecha_nacimiento)
-                        {{ $fallecido->fecha_nacimiento->format('d/m/Y') }}
-                    @else
-                        Fecha de nacimiento no registrada
-                    @endif
-
-                    &nbsp; — &nbsp;
-
-                    {{ $fallecido->fecha_fallecimiento->format('d/m/Y') }}
+            @if($fallecido->fotografia)
+                <img
+                    src="{{ asset('storage/' . $fallecido->fotografia) }}"
+                    alt="Fotografía de {{ $fallecido->nombres }}"
+                    class="portrait"
+                >
+            @else
+                <div class="portrait-placeholder">
+                    {{ strtoupper(substr($fallecido->nombres, 0, 1)) }}
                 </div>
-
-                <div class="separator"></div>
-
-            </section>
-
-            @if($fallecido->biografia)
-                <section class="biography">
-                    <h2 class="section-title">Su historia</h2>
-                    <p>{{ $fallecido->biografia }}</p>
-                </section>
             @endif
 
-            <section class="location">
-                <h2>Lugar de descanso</h2>
+            <div class="memorial-label">En memoria de</div>
+
+            <h1>{{ $fallecido->nombres }} {{ $fallecido->apellidos }}</h1>
+
+            <div class="dates">
+                @if($fallecido->fecha_nacimiento)
+                    {{ $fallecido->fecha_nacimiento->format('d/m/Y') }}
+                @else
+                    Fecha de nacimiento no registrada
+                @endif
+
+                &nbsp; — &nbsp;
+
+                @if($fallecido->fecha_fallecimiento)
+                    {{ $fallecido->fecha_fallecimiento->format('d/m/Y') }}
+                @else
+                    Fecha de fallecimiento no registrada
+                @endif
+            </div>
+
+            <div class="separator"></div>
+
+        </section>
+
+        @if($fallecido->biografia)
+            <section class="biography">
+                <h2 class="section-title">Su historia</h2>
+                <p>{{ $fallecido->biografia }}</p>
+            </section>
+        @endif
+
+        <section class="location">
+            <h2>Lugar de descanso</h2>
+            <p>
+                Sector: {{ $fallecido->sector ?? 'No registrado' }}<br>
+                Pabellón: {{ $fallecido->pabellon ?? 'No registrado' }}<br>
+                Fila: {{ $fallecido->fila ?? 'No registrada' }}<br>
+                Número de nicho: {{ $fallecido->numero_nicho ?? 'No registrado' }}
+            </p>
+        </section>
+
+        <section class="content-section">
+            <h2 class="section-title">Recuerdos fotográficos</h2>
+
+            @if($fallecido->recuerdos->isNotEmpty())
+                <div class="gallery">
+                    @foreach($fallecido->recuerdos as $recuerdo)
+                        <div class="gallery-item">
+                            <img
+                                src="{{ asset('storage/' . $recuerdo->fotografia) }}"
+                                alt="Recuerdo de {{ $fallecido->nombres }}"
+                            >
+
+                            @if($recuerdo->descripcion)
+                                <div class="gallery-description">
+                                    {{ $recuerdo->descripcion }}
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p class="empty-message">
+                    Todavía no hay recuerdos fotográficos publicados.
+                </p>
+            @endif
+        </section>
+
+        <section class="content-section">
+            <h2 class="section-title">Testimonios y recuerdos</h2>
+
+            @if($fallecido->testimonios->isNotEmpty())
+                @foreach($fallecido->testimonios as $testimonio)
+                    <div class="testimony">
+                        <p>{{ $testimonio->contenido }}</p>
+
+                        <div class="testimony-author">
+                            {{ $testimonio->familiar?->name ?? 'Un familiar' }}
+                        </div>
+                    </div>
+                @endforeach
+            @else
+                <p class="empty-message">
+                    Todavía no hay testimonios publicados.
+                </p>
+            @endif
+        </section>
+
+        @if(session('success'))
+            <div class="notice success">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if(session('info'))
+            <div class="notice info">
+                {{ session('info') }}
+            </div>
+        @endif
+
+        @if(auth()->check() && auth()->user()->isFamilyMember())
+            @if((int) auth()->user()->fallecido_id === (int) $fallecido->id)
+
+                <section class="request-section">
+                    <h2 class="section-title">Comparte un recuerdo</h2>
+
+                    <p>
+                        Si deseas compartir una fotografía o un testimonio,
+                        solicita autorización al administrador.
+                        Una vez aprobada, tendrás 30 minutos para realizar tu publicación.
+                    </p>
+
+                    <form
+                        method="POST"
+                        action="{{ route('familiar.solicitud-publicacion', $fallecido) }}"
+                    >
+                        @csrf
+
+                        <button type="submit" class="button">
+                            Solicitar autorización para publicar
+                        </button>
+                    </form>
+                </section>
+
+            @endif
+
+        @elseif(auth()->guest())
+
+            <section class="request-section">
+                <h2 class="section-title">Añadir testimonio</h2>
 
                 <p>
-                    Sector: {{ $fallecido->sector ?? 'No registrado' }}<br>
-                    Pabellón: {{ $fallecido->pabellon ?? 'No registrado' }}<br>
-                    Fila: {{ $fallecido->fila ?? 'No registrada' }}<br>
-                    Número de nicho: {{ $fallecido->numero_nicho ?? 'No registrado' }}
+                    ¿Compartes un recuerdo especial?
+                    Inicia sesión con tu cuenta familiar para solicitar
+                    autorización y publicar un testimonio.
                 </p>
+
+                <a
+                    href="{{ route('memorial.solicitar', $fallecido->codigo_memorial) }}"
+                    class="button"
+                >
+                    Iniciar sesión y continuar
+                </a>
             </section>
 
-            <footer class="memorial-footer">
-                <p>
-                    Su recuerdo permanece vivo en quienes tuvieron
-                    el privilegio de conocerle y amarle.
-                </p>
+        @endif
 
-                <div class="footer-brand">MEMORIA ETERNA</div>
-            </footer>
+        <footer class="memorial-footer">
+            <p>
+                Su recuerdo permanece vivo en quienes tuvieron
+                el privilegio de conocerle y amarle.
+            </p>
 
-        </article>
+            <div class="footer-brand">MEMORIA ETERNA</div>
+        </footer>
 
-    </main>
+    </article>
+
+</main>
 
 </body>
 </html>
